@@ -3,27 +3,27 @@ package supermarket.model
 import java.util.*
 
 class Receipt {
-    private val items = ArrayList<ReceiptItem>()
-    private val discounts = ArrayList<Discount>()
+    private val items = mutableListOf<ReceiptItem>()
+    private val discounts = mutableListOf<Discount>()
 
     val totalPrice: Double?
         get() {
-            var total = 0.0
-            for (item in this.items) {
-                total += item.totalPrice
-            }
-            for (discount in this.discounts) {
-                total -= discount.discountAmount
-            }
-            return total
+            return items.sumOf { it.totalPrice } - discounts.sumOf { it.discountAmount }
         }
 
-    fun addProduct(p: Product, quantity: Double, price: Double, totalPrice: Double) {
-        this.items.add(ReceiptItem(p, quantity, price, totalPrice))
+    fun addProduct(product: Product, quantity: Double, price: Double) {
+        items.add(
+            ReceiptItem(
+                product,
+                quantity,
+                price,
+                quantity * price
+            )
+        )
     }
 
     fun getItems(): List<ReceiptItem> {
-        return ArrayList(this.items)
+        return items.toList()
     }
 
     fun addDiscount(discount: Discount) {

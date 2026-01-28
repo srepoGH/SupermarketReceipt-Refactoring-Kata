@@ -1,27 +1,30 @@
 package supermarket.model
 
-import java.util.HashMap
-
 
 class Teller(private val catalog: SupermarketCatalog) {
-    private val offers = HashMap<Product, Offer>()
+    private val offers = mutableMapOf<Product, Offer>()
 
-    fun addSpecialOffer(offerType: SpecialOfferType, product: Product, argument: Double) {
-        this.offers[product] = Offer(offerType, product, argument)
+    fun addSpecialOffer(
+        offerType: SpecialOfferType,
+        product: Product,
+        amount: Double
+    ) {
+        offers[product] = Offer(offerType, product, amount)
     }
 
-    fun checksOutArticlesFrom(theCart: ShoppingCart): Receipt {
+    fun checksOutArticlesFrom(cart: ShoppingCart): Receipt {
         val receipt = Receipt()
-        val productQuantities = theCart.getItems()
-        for (pq in productQuantities) {
-            val p = pq.product
-            val quantity = pq.quantity
-            val unitPrice = this.catalog.getUnitPrice(p)
-            val price = quantity * unitPrice
-            receipt.addProduct(p, quantity, unitPrice, price)
+        cart.getItems().forEach { productQuantity ->
+            val product = productQuantity.product
+            val quantity = productQuantity.quantity
+            val unitPrice = this.catalog.getUnitPrice(product)
+            receipt.addProduct(
+                product,
+                quantity,
+                unitPrice
+            )
         }
-        theCart.handleOffers(receipt, this.offers, this.catalog)
-
+        cart.handleOffers(receipt, offers, this.catalog)
         return receipt
     }
 

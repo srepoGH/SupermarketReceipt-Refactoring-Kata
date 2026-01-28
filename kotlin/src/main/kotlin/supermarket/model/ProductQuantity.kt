@@ -1,3 +1,6 @@
 package supermarket.model
 
-class ProductQuantity(val product: Product, val quantity: Double)
+class ProductQuantity(
+    val product: Product,
+    val quantity: Double
+)
